@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Comercial - Santana Climatização</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js para exportação direta em PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-12">
+
+    <!-- MENU DE NAVEGAÇÃO ENTRE ABAS -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 flex justify-between items-center h-16">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow">
+                    <i class="fa-solid fa-snowflake text-lg"></i>
+                </div>
+                <span class="font-black text-blue-900 tracking-wide text-sm sm:text-base">SANTANA CLIMATIZAÇÃO</span>
+            </div>
+            
+            <nav class="flex gap-1 sm:gap-2">
+                <button onclick="mudarAba('painel')" id="btn-painel" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow">
+                    <i class="fa-solid fa-chart-pie mr-1"></i> Painel
+                </button>
+                <button onclick="mudarAba('orcamento')" id="btn-orcamento" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-file-invoice-dollar mr-1"></i> Orçamento
+                </button>
+                <button onclick="mudarAba('financeiro')" id="btn-financeiro" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-wallet mr-1"></i> Financeiro
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 pt-6">
+
+        <!-- ABA 1: PAINEL / DASHBOARD -->
+        <section id="aba-painel" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total de Orçamentos</p>
+                        <h3 id="statTotalOrc" class="text-3xl font-black text-blue-900 mt-1">12</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Faturamento (Mês)</p>
+                        <h3 id="statFaturamento" class="text-3xl font-black text-emerald-600 mt-1">R$ 14.980</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Despesas (Mês)</p>
+                        <h3 id="statDespesas" class="text-3xl font-black text-rose-600 mt-1">R$ 4.200</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Histórico Recente de Orçamentos Gerados</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                                <th class="pb-3 font-bold">Nº Orçamento</th>
+                                <th class="pb-3 font-bold">Cliente</th>
+                                <th class="pb-3 font-bold">Data</th>
+                                <th class="pb-3 font-bold text-right">Valor Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaHistoricoPainel" class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="py-3 font-medium">2025.06.06-01</td>
+                                <td class="py-3">Eliadna</td>
+                                <td class="py-3">06/06/2025</td>
+                                <td class="py-3 text-right font-bold text-slate-700">R$ 6.980,00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: CRIAR ORÇAMENTO -->
+        <section id="aba-orcamento" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+                
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div>
+                        <h1 class="text-base font-black text-blue-900 tracking-wide">Criação de Orçamento</h1>
+                        <p class="text-xs text-slate-500">Configure os dados para PDF (Folha Ofício)</p>
+                    </div>
+                    <span class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2.5 py-1 rounded-full">Modo Edição</span>
+                </div>
+
+                <!-- 1. Dados Fixos do Orçamento -->
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. Informações do Orçamento</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Nº Orçamento</label>
+                            <input type="text" id="orcamentoNum" value="2025.06.06-01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Data</label>
+                            <input type="date" id="orcamentoData" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-500 mb-1 block">Validade</label>
+                        <input type="text" id="orcamentoValidade" value="10 dias" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- 2. Dados do Cliente -->
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. Dados do Cliente</h2>
+                    <input type="text" id="clienteNome" placeholder="Nome do Cliente" value="Eliadna" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <!-- 3. Ambientes / Serviços -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">3. Ambientes e Descrição</h2>
+                        <button onclick="adicionarItem()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-plus"></i> Adicionar Item
+                        </button>
+                    </div>
+                    <div id="listaItensForm" class="space-y-3 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- 4. Investimento e Pagamento -->
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">4. Investimento e Pagamento</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Materiais (R$)</label>
+                            <input type="number" id="valorMateriais" value="4980.00" oninput="atualizarDadosPDF()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Mão de Obra (R$)</label>
+                            <input type="number" id="valorMaodeObra" value="2000.00" oninput="atualizarDadosPDF()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Cartão (R$)</label>
+                            <input type="number" id="valorCartao" value="5331.91" oninput="atualizarDadosPDF()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Qtd Parcelas</label>
+                            <input type="text" id="qtdParcelas" value="Até 5x" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    <textarea id="obsTexto" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Observações">Este orçamento tem validade de 10 dias. Agradecemos pela confiança e ficamos à disposição para quaisquer esclarecimentos.</textarea>
+                </div>
+
+                <!-- Botão de Ação PDF -->
+                <button onclick="gerarPDF()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2.5 text-base">
+                    <i class="fa-solid fa-file-pdf text-xl"></i> Gerar, Salvar e Baixar PDF (Folha Ofício)
+                </button>
+            </div>
+        </section>
+
+        <!-- ABA 3: FINANCEIRO (FATURAMENTO E DESPESAS) -->
+        <section id="aba-financeiro" class="hidden space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Cadastro de Faturamento -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <div class="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </div>
+                        <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Adicionar Faturamento</h2>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Descrição / Cliente</label>
+                            <input type="text" id="descFat" placeholder="Ex: Instalação Cliente X" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Valor (R$)</label>
+                            <input type="number" id="valFat" placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none">
+                        </div>
+                        <button onclick="adicionarFaturamento()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm shadow">
+                            Registrar Entrada
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cadastro de Despesa -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <div class="w-8 h-8 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-minus text-sm"></i>
+                        </div>
+                        <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Adicionar Despesa</h2>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Descrição do Gasto</label>
+                            <input type="text" id="descDesp" placeholder="Ex: Compra de Cobre / Ferramentas" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 mb-1 block">Valor (R$)</label>
+                            <input type="number" id="valDesp" placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none">
+                        </div>
+                        <button onclick="adicionarDespesa()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition text-sm shadow">
+                            Registrar Saída
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Lançamentos Financeiros -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Extrato Financeiro Recente</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                                <th class="pb-3 font-bold">Tipo</th>
+                                <th class="pb-3 font-bold">Descrição</th>
+                                <th class="pb-3 font-bold text-right">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaFinanceiro" class="divide-y divide-slate-100">
+                            <!-- Inserido via script -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ESTRUTURA DO PDF (Configurada para o formato Ofício / Legal: 216mm x 356mm) -->
+    <div style="display: none;">
+        <div id="pdf-content" style="background: white; width: 216mm; height: 356mm; padding: 18mm 20mm; color: #1e293b; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+            
+            <div>
+                <!-- Topo / Cabeçalho PDF -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #0284c7; padding-bottom: 15px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div style="width: 52px; height: 52px; background: #0284c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 26px;">
+                            ❄️
+                        </div>
+                        <div>
+                            <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; letter-spacing: 0.5px;">SANTANA CLIMATIZAÇÃO</h2>
+                            <p style="font-size: 11px; color: #64748b; margin: 0 0 2px 0;">CNPJ: 26.240.749/0001-08</p>
+                            <p style="font-size: 11px; color: #64748b; margin: 0;">contato@santanaclimatizacao.com.br</p>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 14px; font-weight: 900; color: #0284c7; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">ORÇAMENTO COMERCIAL</span>
+                        <div style="font-size: 12px; color: #334155; margin-bottom: 2px;"><strong>ORÇAMENTO N°:</strong> <span id="viewOrcNum">2025.06.06-01</span></div>
+                        <div style="font-size: 12px; color: #334155;"><strong>DATA:</strong> <span id="viewData">06/06/2025</span></div>
+                    </div>
+                </div>
+
+                <!-- Bloco Cliente e Validade -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 15px;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 4px;">Cliente</span>
+                        <h3 id="viewCliente" style="font-size: 16px; font-weight: bold; color: #0f172a; margin: 0;">Eliadna</h3>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 15px;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 4px;">Validade</span>
+                        <span id="viewValidadeText" style="font-size: 14px; font-weight: bold; color: #0f172a;">10 dias</span>
+                    </div>
+                </div>
+
+                <!-- Tabela de Ambientes (Serviços e Materiais) -->
+                <div style="margin-bottom: 20px;">
+                    <div style="background: #0284c7; color: white; font-size: 11px; font-weight: bold; padding: 10px 15px; border-top-left-radius: 8px; border-top-right-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Serviços e Materiais – Instalação de Ar-Condicionado
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #cbd5e1; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden;">
+                        <thead>
+                            <tr style="background: #f1f5f9; color: #475569; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid #cbd5e1;">
+                                <th style="padding: 10px 15px; text-align: left; width: 60%;">Ambiente</th>
+                                <th style="padding: 10px 15px; text-align: left; width: 40%;">Metragem de Cobre</th>
+                            </tr>
+                        </thead>
+                        <tbody id="viewTabelaItens" style="font-size: 12px;"></tbody>
+                    </table>
+                </div>
+
+                <!-- Bloco de Investimento e Materiais Inclusos -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    
+                    <!-- Investimento / Valores -->
+                    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; background: #ffffff;">
+                        <h4 style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0284c7; margin: 0 0 10px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">Investimento</h4>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; display: block; font-weight: bold;">Materiais Inclusos</span>
+                            <span id="resMat" style="font-size: 16px; font-weight: 800; color: #0f172a;">R$ 4.980,00</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; display: block; font-weight: bold;">Mão de Obra</span>
+                            <span id="resMO" style="font-size: 14px; font-weight: 700; color: #334155;">R$ 2.000,00</span>
+                        </div>
+                        <div>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; display: block; font-weight: bold;" id="labelCartaoQtd">Cartão de Crédito (Até 5x)</span>
+                            <span id="resCartaoVal" style="font-size: 14px; font-weight: 700; color: #0284c7;">R$ 5.331,91</span>
+                        </div>
+                    </div>
+
+                    <!-- Materiais Inclusos (Lista) -->
+                    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; background: #ffffff;">
+                        <h4 style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0284c7; margin: 0 0 10px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">Materiais Inclusos</h4>
+                        <ul style="margin: 0; padding-left: 16px; font-size: 11px; color: #334155; line-height: 1.6;">
+                            <li>Cobre</li>
+                            <li>Isolamento térmico</li>
+                            <li>Cabo de comunicação</li>
+                            <li>Fitas silverteip</li>
+                            <li>Fitas PVC</li>
+                            <li>Caixa de passagem</li>
+                            <li>Isolamento para sistema de drenagem</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Condições de Pagamento -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 15px; background: #f8fafc; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 2px;">Condições de Pagamento</span>
+                        <div style="font-size: 12px; font-weight: bold; color: #0f172a;">
+                            <span style="color: #16a34a;">50% na Entrada</span> + <span style="color: #2563eb;">50% Pós Término</span>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 2px;">Forma de Pagamento</span>
+                        <span style="font-size: 12px; font-weight: bold; color: #334155;">PIX (CNPJ) / Cartão</span>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 15px; background: #ffffff;">
+                    <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 2px;">Observações</span>
+                    <p id="viewObs" style="font-size: 11px; color: #334155; margin: 0; line-height: 1.4;">Este orçamento tem validade de 10 dias. Agradecemos pela confiança e ficamos à disposição para quaisquer esclarecimentos.</p>
+                </div>
+            </div>
+
+            <!-- Rodapé Fixo na base da folha -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748b;">
+                <div>
+                    <span>contato@santanaclimatizacao.com.br</span> &bull; <span>Atendimento em toda a região</span>
+                </div>
+                <div>
+                    <span style="font-weight: bold; color: #0f172a;">SANTANA CLIMATIZAÇÃO</span> - CNPJ: 26.240.749/0001-08
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Estado da Aplicação
+        let historicoOrcamentos = [
+            { num: "2025.06.06-01", cliente: "Eliadna", data: "06/06/2025", total: 6980.00 }
+        ];
+
+        let lancamentosFinanceiros = [
+            { tipo: 'fat', desc: 'Instalação Ar - Eliadna', valor: 6980.00 },
+            { tipo: 'desp', desc: 'Compra de tubos de cobre', valor: 2500.00 },
+            { tipo: 'desp', desc: 'Combustível / Deslocamento', valor: 300.00 }
+        ];
+
+        let itens = [
+            { ambiente: "Quarto suíte master", descricao: "23 metros" },
+            { ambiente: "Ar da sala", descricao: "19 metros" },
+            { ambiente: "Ar novo ante sala", descricao: "12 metros" },
+            { ambiente: "Ar novo sala de TV", descricao: "8 metros" }
+        ];
+
+        document.getElementById('orcamentoData').valueAsDate = new Date();
+
+        function mudarAba(aba) {
+            document.getElementById('aba-painel').classList.add('hidden');
+            document.getElementById('aba-orcamento').classList.add('hidden');
+            document.getElementById('aba-financeiro').classList.add('hidden');
+
+            document.getElementById('btn-painel').className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100";
+            document.getElementById('btn-orcamento').className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100";
+            document.getElementById('btn-financeiro').className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100";
+
+            document.getElementById('aba-' + aba).classList.remove('hidden');
+            document.getElementById('btn-' + aba).className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow";
+
+            if(aba === 'painel') {
+                atualizarPainel();
+            } else if(aba === 'financeiro') {
+                renderizarFinanceiro();
+            }
+        }
+
+        function inicializar() {
+            renderizarFormItens();
+            atualizarDadosPDF();
+            atualizarPainel();
+        }
+
+        function renderizarFormItens() {
+            const container = document.getElementById('listaItensForm');
+            container.innerHTML = '';
+            itens.forEach((item, index) => {
+                container.innerHTML += `
+                    <div class="flex gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <input type="text" value="${item.ambiente}" oninput="atualizarItem(${index}, 'ambiente', this.value)" placeholder="Ambiente" class="w-1/2 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none">
+                        <input type="text" value="${item.descricao}" oninput="atualizarItem(${index}, 'descricao', this.value)" placeholder="Metragem" class="w-1/2 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none">
+                        <button onclick="removerItem(${index})" class="text-rose-500 hover:text-rose-700 px-1.5"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
+                `;
+            });
+        }
+
+        function adicionarItem() {
+            itens.push({ ambiente: "Novo Ambiente", descricao: "0 metros" });
+            renderizarFormItens();
+            atualizarDadosPDF();
+        }
+
+        function removerItem(index) {
+            itens.splice(index, 1);
+            renderizarFormItens();
+            atualizarDadosPDF();
+        }
+
+        function atualizarItem(index, campo, valor) {
+            itens[index][campo] = valor;
+            atualizarDadosPDF();
+        }
+
+        function atualizarDadosPDF() {
+            document.getElementById('viewOrcNum').innerText = document.getElementById('orcamentoNum').value;
+            
+            const dataInput = document.getElementById('orcamentoData').value;
+            if(dataInput) {
+                const partes = dataInput.split('-');
+                document.getElementById('viewData').innerText = `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+
+            document.getElementById('viewCliente').innerText = document.getElementById('clienteNome').value;
+            document.getElementById('viewValidadeText').innerText = document.getElementById('orcamentoValidade').value;
+            document.getElementById('viewObs').innerText = document.getElementById('obsTexto').value;
+
+            const tbody = document.getElementById('viewTabelaItens');
+            tbody.innerHTML = '';
+            itens.forEach((item, i) => {
+                const bg = i % 2 === 0 ? 'background: white;' : 'background: #f8fafc;';
+                tbody.innerHTML += `
+                    <tr style="${bg} border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 8px 15px; font-weight: 600; color: #1e293b;">${item.ambiente}</td>
+                        <td style="padding: 8px 15px; color: #475569; font-weight: 500;">${item.descricao}</td>
+                    </tr>
+                `;
+            });
+
+            const mat = parseFloat(document.getElementById('valorMateriais').value) || 0;
+            const mo = parseFloat(document.getElementById('valorMaodeObra').value) || 0;
+            const cartao = parseFloat(document.getElementById('valorCartao').value) || 0;
+            const qtdParc = document.getElementById('qtdParcelas').value;
+
+            document.getElementById('resMat').innerText = mat.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('resMO').innerText = mo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            document.getElementById('labelCartaoQtd').innerText = `Cartão de Crédito (${qtdParc})`;
+            document.getElementById('resCartaoVal').innerText = cartao.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function atualizarPainel() {
+            document.getElementById('statTotalOrc').innerText = historicoOrcamentos.length;
+
+            let totalFat = lancamentosFinanceiros.filter(l => l.tipo === 'fat').reduce((acc, l) => acc + l.valor, 0);
+            let totalDesp = lancamentosFinanceiros.filter(l => l.tipo === 'desp').reduce((acc, l) => acc + l.valor, 0);
+
+            document.getElementById('statFaturamento').innerText = totalFat.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('statDespesas').innerText = totalDesp.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const tbody = document.getElementById('tabelaHistoricoPainel');
+            tbody.innerHTML = '';
+            historicoOrcamentos.slice(-5).reverse().forEach(orc => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100">
+                        <td class="py-3 font-medium">${orc.num}</td>
+                        <td class="py-3">${orc.cliente}</td>
+                        <td class="py-3">${orc.data}</td>
+                        <td class="py-3 text-right font-bold text-slate-700">${orc.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function adicionarFaturamento() {
+            const desc = document.getElementById('descFat').value;
+            const val = parseFloat(document.getElementById('valFat').value);
+            if(!desc || isNaN(val)) return alert('Preencha todos os campos corretamente.');
+
+            lancamentosFinanceiros.push({ tipo: 'fat', desc, valor: val });
+            document.getElementById('descFat').value = '';
+            document.getElementById('valFat').value = '';
+            renderizarFinanceiro();
+            alert('Faturamento adicionado com sucesso!');
+        }
+
+        function adicionarDespesa() {
+            const desc = document.getElementById('descDesp').value;
+            const val = parseFloat(document.getElementById('valDesp').value);
+            if(!desc || isNaN(val)) return alert('Preencha todos os campos corretamente.');
+
+            lancamentosFinanceiros.push({ tipo: 'desp', desc, valor: val });
+            document.getElementById('descDesp').value = '';
+            document.getElementById('valDesp').value = '';
+            renderizarFinanceiro();
+            alert('Despesa adicionada com sucesso!');
+        }
+
+        function renderizarFinanceiro() {
+            const tbody = document.getElementById('tabelaFinanceiro');
+            tbody.innerHTML = '';
+            lancamentosFinanceiros.slice().reverse().forEach(l => {
+                const cor = l.tipo === 'fat' ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+                const sinal = l.tipo === 'fat' ? '+' : '-';
+                const tipoTexto = l.tipo === 'fat' ? 'Faturamento' : 'Despesa';
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100">
+                        <td class="py-3"><span class="px-2 py-1 rounded text-[10px] uppercase font-bold ${l.tipo === 'fat' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${tipoTexto}</span></td>
+                        <td class="py-3 font-medium">${l.desc}</td>
+                        <td class="py-3 text-right ${cor}">${sinal} ${l.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function gerarPDF() {
+            atualizarDadosPDF();
+
+            // Salvar no histórico de orçamentos automaticamente
+            const num = document.getElementById('orcamentoNum').value;
+            const cliente = document.getElementById('clienteNome').value || 'Cliente';
+            const dataStr = document.getElementById('viewData').innerText;
+            const mat = parseFloat(document.getElementById('valorMateriais').value) || 0;
+            const mo = parseFloat(document.getElementById('valorMaodeObra').value) || 0;
+            const total = mat + mo;
+
+            historicoOrcamentos.push({ num, cliente, data: dataStr, total });
+
+            const elemento = document.getElementById('pdf-content');
+            elemento.style.display = 'block';
+            
+            const opt = {
+                margin:       0,
+                filename:     `Orcamento_${cliente.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'legal', orientation: 'portrait' }
+            };
+
+            html2pdf().from(elemento).set(opt).save().then(() => {
+                elemento.style.display = 'none';
+                mudarAba('painel');
+            });
+        }
+
+        window.onload = inicializar;
+    </script>
+</body>
+</html>
